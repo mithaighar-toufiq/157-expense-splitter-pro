@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#157 Expense Splitter Pro — Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 14h14M17 20h14M29 14c0 6-5 7-9 7l10 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    <div>
+      <p class="kicker">Project #157 &middot; Advanced</p>
+      <h1>Expense Splitter Pro</h1>
+      <p class="sub">Split group expenses in INR, see who owes whom, settle in the fewest payments. Demo group included; data stays in your browser.</p>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel">
+    <div class="row between wrap">
+      <h2>Group</h2>
+      <div class="row wrap">
+        <select id="groupSelect" aria-label="Select group"></select>
+        <input id="newGroupName" type="text" placeholder="New group name" maxlength="50">
+        <button id="addGroupBtn" class="btn" type="button">Create group</button>
+        <button id="deleteGroupBtn" class="btn danger" type="button">Delete group</button>
+      </div>
+    </div>
+    <p id="groupError" class="error" role="alert" hidden></p>
+    <h3>Members</h3>
+    <div id="memberList" class="chips"></div>
+    <div class="row wrap">
+      <input id="newMemberName" type="text" placeholder="Member name" maxlength="40">
+      <button id="addMemberBtn" class="btn" type="button">Add member</button>
+    </div>
+    <p class="meta">Removing a member is blocked while they appear in any expense or settlement, so balances never break.</p>
+  </section>
+
+  <section class="panel stats" aria-label="Statistics">
+    <div class="stat"><span id="statTotal">₹0</span><label>Group total spent</label></div>
+    <div class="stat"><span id="statCount">0</span><label>Expenses</label></div>
+    <div class="stat"><span id="statAvg">₹0</span><label>Average expense</label></div>
+    <div class="stat"><span id="statTop">—</span><label>Top spender</label></div>
+    <div class="stat"><span id="statSettled">₹0</span><label>Settled so far</label></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="expenseHeading">Add expense</h2>
+    <p id="expenseError" class="error" role="alert" hidden></p>
+    <div class="grid3">
+      <label>Description <input id="eDesc" type="text" maxlength="80" placeholder="Dinner, cab, hotel..."></label>
+      <label>Amount (₹) <input id="eAmount" type="number" min="0" step="0.01" placeholder="1200"></label>
+      <label>Paid by <select id="ePayer"></select></label>
+      <label>Date <input id="eDate" type="date"></label>
+      <label>Category
+        <select id="eCategory"><option>Food</option><option>Travel</option><option>Stay</option><option>Shopping</option><option>Entertainment</option><option>Utilities</option><option>Other</option></select>
+      </label>
+      <label>Split type
+        <select id="eSplitType">
+          <option value="equal">Equal split</option>
+          <option value="unequal">Unequal amounts (₹)</option>
+          <option value="percentage">Percentage (%)</option>
+        </select>
+      </label>
+    </div>
+    <h3>Split between</h3>
+    <div id="splitRows"></div>
+    <p id="splitHint" class="meta"></p>
+    <div class="row wrap">
+      <button id="saveExpenseBtn" class="btn primary" type="button">Save expense</button>
+      <button id="cancelExpenseBtn" class="btn ghost" type="button">Cancel edit</button>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2>Balances</h2>
+      <p class="meta">Positive means the group owes them. Negative means they owe the group.</p>
+      <div id="balanceList"></div>
+    </div>
+    <div class="panel">
+      <h2>Settle up</h2>
+      <p class="meta">Minimum number of payments, calculated with a greedy debt-simplification algorithm.</p>
+      <div id="settleList"></div>
+      <p id="allSettled" class="empty" hidden>All settled. Nobody owes anything.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Category totals</h2>
+    <div id="categoryList"></div>
+  </section>
+
+  <section class="panel">
+    <div class="row between wrap">
+      <h2>History</h2>
+      <div class="row wrap">
+        <input id="searchInput" type="search" placeholder="Search description or member...">
+        <select id="filterCategory" aria-label="Filter category">
+          <option value="all">All categories</option><option>Food</option><option>Travel</option><option>Stay</option>
+          <option>Shopping</option><option>Entertainment</option><option>Utilities</option><option>Other</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort expenses">
+          <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+          <option value="high">Amount high to low</option><option value="low">Amount low to high</option>
+        </select>
+      </div>
+    </div>
+    <div id="historyList"></div>
+    <p id="emptyHistory" class="empty" hidden>No expenses match.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Built by MITHAIGHAR TOUFIQ</span>
+  <span>Project #157 &middot; Advanced &middot; Offline, localStorage only &middot; No real payments are made</span>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
