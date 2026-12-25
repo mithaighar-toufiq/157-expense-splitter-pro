@@ -1,0 +1,23 @@
+{
+  "name": "157-expense-splitter-pro",
+  "version": "1.0.0",
+  "description": "Expense Splitter Pro - Express backend with groups, expenses, balances and settle-up REST API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "express",
+    "rest-api",
+    "nodejs"
+  ],
+  "author": "MITHAIGHAR TOUFIQ",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

@@ -1,33 +1,68 @@
-# #157 Expense Splitter Pro — Advanced
+# 157 Expense Splitter Pro - Backend
 
 Built by MITHAIGHAR TOUFIQ
 
-Group expense splitting in INR, fully offline. Open `index.html` in a browser (file:// works). No server, no CDN, no external assets.
+Real Node.js + Express backend for Expense Splitter Pro (INR). Serves the
+static frontend from `public/` and exposes a REST API for groups, members,
+expenses, balances, settle-up suggestions and settlements. Money is stored
+as integer paise internally so balances are exact; API amounts are in rupees
+with matching `*Paise` fields. Data is stored in `data.json`, auto-created
+with a seeded demo "Goa Trip" group on first run.
 
-## Features
-- Multiple groups: create, switch and delete groups, each with its own members, expenses and settlements
-- Members: add with duplicate-name protection; removal is blocked while a member appears in any expense or settlement so balances can never break
-- Expenses: full create/edit/delete with description, amount (₹), payer, date and category
-- Three split types:
-  - Equal — divided between ticked members, leftover paise distributed so shares sum exactly
-  - Unequal — per-member rupee shares, validated to total the expense amount exactly
-  - Percentage — per-member percentages, validated to total exactly 100, paise rounding handled
-- Money is stored as integer paise internally, so there are no floating-point balance errors
-- Balances per member (gets back / owes / settled)
-- Settle-up with a greedy debt-simplification algorithm that produces the minimum practical number of payments (at most members − 1); "Mark paid" records a settlement and balances update instantly, settlements can be undone
-- History combining expenses and settlements, with search, category filter and sorting
-- Stats: group total, expense count, average expense, top spender, total settled; category totals with bars
-- Validation with clear inline errors; all user text is HTML-escaped
-- Persistence in localStorage; the included Goa Trip group is demo data
+## How to run
 
-## Honest limits
-- "Mark paid" only records that a payment happened outside the app. No real money moves, there is no UPI or bank integration.
-- Single-browser data: group members do not sync between phones.
-- No currency conversion; INR only.
+```bash
+npm install
+npm start
+```
+
+Then open http://localhost:3000 in your browser.
+Set a different port with the `PORT` environment variable, for example
+`PORT=4000 npm start`.
+
+Note: the bundled frontend in `public/` is the original browser app and keeps
+its own state in `localStorage`. The REST API below is the server-side store
+for integrations, testing, or wiring the UI to the backend. Settlements only
+record that a payment happened outside the app; no real money moves.
+
+## API endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/health` | Health check |
+| GET | `/api/groups` | List groups (summary with member/expense counts and total) |
+| POST | `/api/groups` | Create group `{ "name": "...", "members": ["A", "B"] }` |
+| GET | `/api/groups/:id` | Get group with members, expenses, settlements |
+| PUT | `/api/groups/:id` | Rename group |
+| DELETE | `/api/groups/:id` | Delete group |
+| POST | `/api/groups/:id/members` | Add member `{ "name": "..." }` |
+| DELETE | `/api/groups/:id/members/:memberId` | Remove member (blocked with 409 if used in expenses/settlements) |
+| GET | `/api/groups/:id/expenses` | List expenses; filter `?category=` |
+| POST | `/api/groups/:id/expenses` | Add expense `{ description, amount, payerId, splitAmong[], category?, date?, shares? }` |
+| PUT | `/api/groups/:id/expenses/:expenseId` | Replace expense (same body as create) |
+| DELETE | `/api/groups/:id/expenses/:expenseId` | Delete expense |
+| GET | `/api/groups/:id/balances` | Per-member net balance (gets back / owes / settled) |
+| GET | `/api/groups/:id/settle-up` | Minimized payment suggestions (greedy debt simplification) |
+| GET | `/api/groups/:id/settlements` | List recorded settlements |
+| POST | `/api/groups/:id/settlements` | Record settlement `{ fromId, toId, amount }` |
+| DELETE | `/api/groups/:id/settlements/:settlementId` | Undo a settlement |
+| GET | `/api/groups/:id/stats` | Total, average, top spender, category totals |
+
+Expense categories: `food`, `travel`, `stay`, `shopping`, `entertainment`,
+`utilities`, `other`. Without `shares`, the amount is split equally with
+leftover paise distributed so shares sum exactly. With `shares`
+(memberId to rupees), shares must total the amount exactly.
+
+## Errors
+
+- `400` - validation failed (non-positive amount, non-member payer/split, shares not totalling)
+- `404` - group, member, expense or settlement not found
+- `409` - duplicate group/member name, or removing a member who is in use
 
 ## Files
-- `index.html` — structure
-- `style.css` — dark green ledger design, responsive
-- `script.js` — all logic, zero dependencies
+
+- `server.js` - Express server and REST API
+- `public/` - static frontend (index.html, style.css, script.js)
+- `data.json` - JSON data store, auto-created on first run (gitignored)
 
 Built by MITHAIGHAR TOUFIQ
